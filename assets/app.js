@@ -1290,6 +1290,19 @@ const __v2 = (() => {
     return c().bag.mediums[id] || 0;
   }
 
+  function airKind(biome, climate, season) {
+    if (biome === 'volcano') return 'embers';
+    if (climate === 'polar' || (season === 'winter' && (climate === 'cold' || biome === 'mountain' || biome === 'forest'))) return 'snow';
+    if (biome === 'jungle' || biome === 'swamp' || climate === 'tropical') return 'fireflies';
+    if (season === 'autumn') return 'leaves';
+    if (season === 'spring') return 'blossom';
+    return 'pollen';
+  }
+
+  function airMotesHtml(count = 16) {
+    return `<div class="h2-air" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<span class="h2-mote" style="left:${(i * 6.4 + 3) % 95}%;--dur:${5 + (i % 5) * 1.05}s;--del:${-(i * 0.65)}s;--dx:${(i % 2 ? 1 : -1) * (16 + (i % 4) * 10)}px"></span>`).join('')}</div>`;
+  }
+
   function deliveryLabel(d) {
     return { inhaled: 'Inhalación', contact: 'Tacto', injury: 'Herida', ingested: 'Ingestión' }[d] || d;
   }
@@ -1358,8 +1371,9 @@ const __v2 = (() => {
       return `
         <h2 class="h2-page-h">Explorar</h2>
         ${switcher}
-        <section class="h2-scene" data-biome="${esc(biome)}">
-          <div class="h2-air" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<span class="h2-mote" style="left:${(i * 7.3 + 4) % 94}%;--dur:${5.5 + (i % 5) * 1.1}s;--del:${-(i * 0.7)}s;--dx:${(i % 2 ? 1 : -1) * (16 + (i % 4) * 9)}px"></span>`).join('')}</div>
+        <section class="h2-scene" data-biome="${esc(biome)}" data-climate="${esc(climate)}" data-season="${esc(season)}" data-air="${airKind(biome, climate, season)}">
+          <div class="h2-scene-bg" aria-hidden="true"></div>
+          ${airMotesHtml(16)}
           <div class="h2-env-grid">
             <select id="h2-env-biome" aria-label="Bioma">
               ${Object.entries(__v2.BIOME_LABELS).map(([k, v]) => `<option value="${k}"${k === biome ? ' selected' : ''}>${esc(v)}</option>`).join('')}
@@ -2352,8 +2366,9 @@ const __v2 = (() => {
       <section class="h2-cine" aria-label="Animación de búsqueda">
         <div class="h2-cine-kicker">Una expedición</div>
         <h2>${esc(bLabel)}</h2>
-        <div class="h2-search-stage" id="h2-search-stage">
-          <div class="h2-search-land" data-biome="${esc(state.env.biome)}"></div>
+        <div class="h2-search-stage" id="h2-search-stage" data-biome="${esc(state.env.biome)}" data-climate="${esc(state.env.climate)}" data-season="${esc(state.env.season)}" data-air="${airKind(state.env.biome, state.env.climate, state.env.season)}">
+          <div class="h2-search-land"></div>
+          ${airMotesHtml(14)}
           <div class="h2-search-veil"></div>
           <div class="h2-search-branch left" aria-hidden="true"></div>
           <div class="h2-search-branch right" aria-hidden="true"></div>

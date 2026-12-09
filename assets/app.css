@@ -248,64 +248,106 @@ label.h2-field{display:flex;flex-direction:column;gap:4px;font-family:system-ui,
   position:relative;
 }
 
-/* === EXPLORAR · ESCENA VIVA CON PARTÍCULAS ATMOSFÉRICAS === */
+/* === EXPLORAR · ESCENA VIVA CON BIOMA + CLIMA + ESTACIÓN === */
 .h2-scene{
   position:relative;border-radius:22px;overflow:hidden;min-height:345px;padding:15px;
   display:flex;flex-direction:column;justify-content:space-between;
-  background-color:#2a3826;background-size:cover;background-position:center;
+  background-color:#2a3826;
   border:2px solid #c3a464;
   box-shadow:inset 0 0 36px #00000040, 0 10px 28px #2c221030;
   margin-bottom:13px;
 }
+.h2-scene-bg{
+  position:absolute;inset:-4%;z-index:0;background-size:cover;background-position:center;
+  transition:filter 480ms var(--ease-out),transform 480ms var(--ease-out);
+}
 .h2-scene::after{
   content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
   background:linear-gradient(180deg,#12201455 0%,#12201418 42%,#f7eed9de 86%,#f7eed9 100%);
+  transition:background 420ms var(--ease-out);
 }
-.h2-scene > *{position:relative;z-index:3}
-.h2-scene[data-biome="forest"]{background-image:url("forest.webp")}
-.h2-scene[data-biome="jungle"]{background-image:url("jungle.webp")}
-.h2-scene[data-biome="mountain"]{background-image:url("mountain.webp")}
-.h2-scene[data-biome="grassland"]{background-image:url("grassland.webp")}
-.h2-scene[data-biome="volcano"]{background-image:url("volcano.webp")}
-.h2-scene[data-biome="swamp"]{background-image:url("jungle.webp");filter:saturate(.72) hue-rotate(-14deg)}
-.h2-scene[data-biome="cave"]{background-image:url("mountain.webp");filter:brightness(.62) contrast(1.12)}
-.h2-scene[data-biome="desert"]{background-image:url("grassland.webp");filter:sepia(.38) saturate(1.15)}
-.h2-scene[data-biome="lake"]{background-image:url("forest.webp");filter:hue-rotate(12deg) saturate(.95)}
+.h2-scene[data-climate="polar"]::after,.h2-scene[data-season="winter"]::after{
+  background:linear-gradient(180deg,#1c304458 0%,#d9ecff22 45%,#f4f2e8e2 86%,#f7eed9 100%);
+}
+.h2-scene[data-season="autumn"]::after{
+  background:linear-gradient(180deg,#3b201050 0%,#d47a281c 44%,#f7eed9e0 86%,#f7eed9 100%);
+}
+.h2-scene[data-climate="tropical"]::after{
+  background:linear-gradient(180deg,#0f2e1e55 0%,#2d8a5520 44%,#f7eed9de 86%,#f7eed9 100%);
+}
+.h2-scene > *:not(.h2-scene-bg):not(.h2-air){position:relative;z-index:3}
 
-/* Partículas ambientales por bioma */
+/* Imágenes base por bioma (aplicadas tanto a .h2-scene-bg como a .h2-search-land) */
+[data-biome="forest"] > .h2-scene-bg,[data-biome="forest"] > .h2-search-land{background-image:url("forest.webp")}
+[data-biome="jungle"] > .h2-scene-bg,[data-biome="jungle"] > .h2-search-land{background-image:url("jungle.webp")}
+[data-biome="mountain"] > .h2-scene-bg,[data-biome="mountain"] > .h2-search-land{background-image:url("mountain.webp")}
+[data-biome="grassland"] > .h2-scene-bg,[data-biome="grassland"] > .h2-search-land{background-image:url("grassland.webp")}
+[data-biome="volcano"] > .h2-scene-bg,[data-biome="volcano"] > .h2-search-land{background-image:url("volcano.webp")}
+[data-biome="swamp"] > .h2-scene-bg,[data-biome="swamp"] > .h2-search-land{background-image:url("jungle.webp")}
+[data-biome="cave"] > .h2-scene-bg,[data-biome="cave"] > .h2-search-land{background-image:url("mountain.webp")}
+[data-biome="desert"] > .h2-scene-bg,[data-biome="desert"] > .h2-search-land{background-image:url("grassland.webp")}
+[data-biome="lake"] > .h2-scene-bg,[data-biome="lake"] > .h2-search-land{background-image:url("forest.webp")}
+
+/* Transformación visual real por Estación + Clima (+ bioma especial) */
+[data-season="spring"] > .h2-scene-bg,[data-season="spring"] > .h2-search-land,[data-season="spring"] > .h2-search-branch{filter:saturate(1.22) brightness(1.07) hue-rotate(-6deg)}
+[data-season="summer"] > .h2-scene-bg,[data-season="summer"] > .h2-search-land,[data-season="summer"] > .h2-search-branch{filter:saturate(1.25) contrast(1.05) sepia(.08)}
+[data-season="autumn"] > .h2-scene-bg,[data-season="autumn"] > .h2-search-land,[data-season="autumn"] > .h2-search-branch{filter:sepia(.32) saturate(1.35) hue-rotate(-18deg) brightness(.98)}
+[data-season="winter"] > .h2-scene-bg,[data-season="winter"] > .h2-search-land,[data-season="winter"] > .h2-search-branch{filter:saturate(.48) brightness(1.1) hue-rotate(18deg) contrast(1.06)}
+
+[data-climate="cold"] > .h2-scene-bg,[data-climate="cold"] > .h2-search-land,[data-climate="cold"] > .h2-search-branch{filter:saturate(.62) brightness(1.04) hue-rotate(14deg)}
+[data-climate="polar"] > .h2-scene-bg,[data-climate="polar"] > .h2-search-land,[data-climate="polar"] > .h2-search-branch{filter:saturate(.26) brightness(1.18) hue-rotate(24deg) contrast(1.08)}
+[data-climate="tropical"] > .h2-scene-bg,[data-climate="tropical"] > .h2-search-land,[data-climate="tropical"] > .h2-search-branch{filter:saturate(1.38) contrast(1.06) brightness(1.02)}
+[data-biome="cave"] > .h2-scene-bg,[data-biome="cave"] > .h2-search-land{filter:brightness(.55) contrast(1.18) saturate(.6)}
+[data-biome="desert"] > .h2-scene-bg,[data-biome="desert"] > .h2-search-land{filter:sepia(.45) saturate(1.25) brightness(1.06)}
+[data-biome="swamp"] > .h2-scene-bg,[data-biome="swamp"] > .h2-search-land{filter:saturate(.7) hue-rotate(-16deg) brightness(.88)}
+
+/* Partículas ambientales por clima + estación + bioma (en Explorar y en Búsqueda) */
 .h2-air{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .h2-mote{
   position:absolute;border-radius:50%;opacity:0;
   animation:h2-drift var(--dur,7s) linear var(--del,0s) infinite;
 }
-.h2-scene[data-biome="forest"] .h2-mote,.h2-scene[data-biome="grassland"] .h2-mote{
-  width:7px;height:7px;background:radial-gradient(circle,#fff5bd,#d4a03a 70%,transparent);
+/* Pétalos en primavera */
+[data-air="blossom"] .h2-mote{
+  width:9px;height:6px;border-radius:60% 40% 60% 40%;
+  background:radial-gradient(circle,#fff5f7,#f5bfd0 72%,transparent);
 }
-.h2-scene[data-biome="jungle"] .h2-mote,.h2-scene[data-biome="swamp"] .h2-mote{
-  width:8px;height:8px;background:radial-gradient(circle,#d8ff9c,#69c97a 65%,transparent);
-  box-shadow:0 0 8px #a5ff7d;
+/* Hojas cobrizas en otoño */
+[data-air="leaves"] .h2-mote{
+  width:11px;height:7px;border-radius:70% 30% 70% 30%;
+  background:linear-gradient(135deg,#e59638,#b84a1e);
+  box-shadow:0 1px 3px #00000030;
 }
-.h2-scene[data-biome="mountain"] .h2-mote{
-  width:6px;height:6px;background:radial-gradient(circle,#ffffff,#d8ecff 75%,transparent);
+/* Nieve en invierno/polar */
+[data-air="snow"] .h2-mote{
+  width:7px;height:7px;background:radial-gradient(circle,#ffffff,#d8ecff 75%,transparent);
+  box-shadow:0 0 6px #ffffffaa;
 }
-.h2-scene[data-biome="volcano"] .h2-mote{
+/* Luciérnagas en selva/tropical/pantano */
+[data-air="fireflies"] .h2-mote{
+  width:8px;height:8px;background:radial-gradient(circle,#e2ffaa,#66d17c 65%,transparent);
+  box-shadow:0 0 10px #a5ff7d;
+}
+/* Brasas en volcán */
+[data-air="embers"] .h2-mote{
   width:6px;height:6px;background:radial-gradient(circle,#fff2a8,#ff6a2b 65%,transparent);
-  box-shadow:0 0 8px #ff6a2b;
+  box-shadow:0 0 9px #ff6a2b;
   animation-name:h2-rise;
 }
-.h2-scene[data-biome="cave"] .h2-mote,.h2-scene[data-biome="lake"] .h2-mote,.h2-scene[data-biome="desert"] .h2-mote{
-  width:6px;height:6px;background:radial-gradient(circle,#fff6d6,#c7a76c 70%,transparent);
+/* Polen/motas doradas por defecto */
+[data-air="pollen"] .h2-mote{
+  width:7px;height:7px;background:radial-gradient(circle,#fff5bd,#d4a03a 70%,transparent);
 }
 @keyframes h2-drift{
-  0%{transform:translate(0,-10px) scale(.6);opacity:0}
-  18%{opacity:.85}
-  80%{opacity:.7}
-  100%{transform:translate(var(--dx,35px),290px) scale(1.1);opacity:0}
+  0%{transform:translate(0,-10px) rotate(0deg) scale(.65);opacity:0}
+  18%{opacity:.9}
+  80%{opacity:.75}
+  100%{transform:translate(var(--dx,35px),310px) rotate(140deg) scale(1.05);opacity:0}
 }
 @keyframes h2-rise{
-  0%{transform:translate(0,290px) scale(.5);opacity:0}
+  0%{transform:translate(0,300px) scale(.5);opacity:0}
   20%{opacity:.95}
-  85%{opacity:.6}
+  85%{opacity:.65}
   100%{transform:translate(var(--dx,-24px),-20px) scale(1.2);opacity:0}
 }
 
