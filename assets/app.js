@@ -1014,6 +1014,59 @@ const __v2 = (() => {
     return it;
   }
 
+  function createCharacter(state, name, overrides = {}) {
+    const clean = (name || '').trim() || 'Nuevo aventurero';
+    const baseId = norm(clean).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'pj';
+    let id = baseId;
+    let i = 2;
+    while (state.characters[id]) { id = `${baseId}-${i++}`; }
+    const ch = defaultCharacter({
+      id,
+      name: clean,
+      level: overrides.level ?? 1,
+      int: overrides.int ?? 2,
+      wis: overrides.wis ?? 1,
+      nature: overrides.nature ?? 2,
+      survival: overrides.survival ?? 2,
+      proficiencyBonus: overrides.proficiencyBonus ?? 2,
+      alchemistProficient: overrides.alchemistProficient ?? true,
+      alchemistExpertise: overrides.alchemistExpertise ?? false,
+      herbalismProficient: overrides.herbalismProficient ?? false,
+      moneyCp: overrides.moneyCp ?? 10000, // 100 po iniciales
+      ingredients: {},
+      mediums: { 'thistle-sap': 2, 'unguento-campo': 1 },
+      knowledge: [],
+      observed: [],
+      journal: [{
+        id: 'j-open-' + Date.now(),
+        at: state.clockMinutes,
+        kind: 'note',
+        title: `Cuaderno de ${clean}`,
+        text: 'Primer día de campaña. El herbario espera sus primeros hallazgos.',
+      }],
+    });
+    state.characters[id] = ch;
+    state.activeCharId = id;
+    return ch;
+  }
+
+  function switchCharacter(state, charId) {
+    if (!state.characters[charId]) throw new Error('UNKNOWN_CHARACTER');
+    state.activeCharId = charId;
+    return state.characters[charId];
+  }
+
+  function deleteCharacter(state, charId) {
+    const keys = Object.keys(state.characters);
+    if (keys.length <= 1) throw new Error('LAST_CHARACTER');
+    if (!state.characters[charId]) throw new Error('UNKNOWN_CHARACTER');
+    delete state.characters[charId];
+    if (state.activeCharId === charId) {
+      state.activeCharId = Object.keys(state.characters)[0];
+    }
+    return state.characters[state.activeCharId];
+  }
+
   return {
     STORE_KEY,
     BIOME_LABELS,
@@ -1026,6 +1079,9 @@ const __v2 = (() => {
     plantMatchesEnv,
     compatiblePlants,
     defaultCharacter,
+    createCharacter,
+    switchCharacter,
+    deleteCharacter,
     createInitialState,
     loadState,
     saveState,
@@ -2025,11 +2081,24 @@ const __v2 = (() => {
 
     if (charPanelOpen) {
       const ch = c();
+      const allChars = Object.values(state.characters);
       return `
         <div class="h2-backdrop" data-act="close-backdrop">
           <div class="h2-modal">
             <div class="h2-modal-body">
-              <h3>⚒ Ficha de ${esc(ch.name)}</h3>
+              <h3>⚒ Hojas de personaje</h3>
+              <div class="h2-prop-box" style="margin-bottom:10px">
+                <strong>Cambiar de personaje (${allChars.length})</strong>
+                <div class="h2-subtabs" style="margin:8px 0 6px">
+                  ${allChars.map((p) => `<button class="${p.id === ch.id ? 'active' : ''}" data-act="switch-char" data-id="${esc(p.id)}">${esc(p.name)} · Nv.${p.level}</button>`).join('')}
+                </div>
+                <div class="h2-row" style="margin-top:6px">
+                  <input type="text" id="h2-new-char-name" placeholder="Nombre del nuevo personaje…" style="flex:1;min-height:36px;font-size:13px">
+                  <button class="h2-btn primary" style="min-height:36px;font-size:12px" data-act="create-char">+ Nuevo PJ</button>
+                </div>
+              </div>
+
+              <h4 style="margin:10px 0 6px;font:700 16px Georgia,serif;color:var(--forest)">Editando: ${esc(ch.name)}</h4>
               <div class="h2-row" style="margin-bottom:8px">
                 <label class="h2-field">Nombre<input type="text" data-pf="name" value="${esc(ch.name)}"></label>
                 <label class="h2-field">Nivel<input type="number" min="1" max="20" data-pf="level" value="${ch.level}"></label>
@@ -2058,8 +2127,13 @@ const __v2 = (() => {
               </div>
               <div class="h2-row">
                 <button class="h2-btn primary" style="flex:1" data-act="save-char">Guardar ficha</button>
-                <button class="h2-btn" data-act="export-json">Exportar JSON</button>
-                <button class="h2-btn" data-act="close-modal">Cerrar</button>
+                ${allChars.length > 1 ? `<button class="h2-btn danger" data-act="delete-char" data-id="${esc(ch.id)}">🗑 Eliminar</button>` : ''}
+              </div>
+              <div class="h2-row" style="margin-top:8px">
+                <button class="h2-btn" style="flex:1;min-height:36px;font-size:12px" data-act="export-json">📤 Exportar copia JSON</button>
+                <button class="h2-btn" style="flex:1;min-height:36px;font-size:12px" data-act="import-json-btn">📥 Importar JSON</button>
+                <input type="file" id="h2-import-file" accept=".json,application/json" style="display:none">
+                <button class="h2-btn" style="min-height:36px;font-size:12px" data-act="close-modal">Cerrar</button>
               </div>
             </div>
           </div>
@@ -2964,6 +3038,25 @@ const __v2 = (() => {
       persist(); render(); toast('Anotación guardada en el Diario');
     } else if (act === 'char-toggle') {
       charPanelOpen = true; dmPanelOpen = false; modalItem = null; render();
+    } else if (act === 'switch-char') {
+      __v2.switchCharacter(state, el.dataset.id);
+      crisolItems = []; lastBrew = null; lastForage = null; activeCreature = null;
+      SFX.page(); persist(); render(); toast(`Cambiado a ${c().name}`);
+    } else if (act === 'create-char') {
+      const name = (document.getElementById('h2-new-char-name')?.value || '').trim();
+      if (!name) { toast('Escribe un nombre para el nuevo personaje.', true); return; }
+      const nc = __v2.createCharacter(state, name);
+      crisolItems = []; lastBrew = null; lastForage = null; activeCreature = null;
+      SFX.chime(); persist(); render(); toast(`Personaje «${nc.name}» creado`);
+    } else if (act === 'delete-char') {
+      try {
+        const prevName = state.characters[el.dataset.id]?.name || '';
+        __v2.deleteCharacter(state, el.dataset.id);
+        crisolItems = []; lastBrew = null;
+        persist(); render(); toast(`Personaje «${prevName}» eliminado`);
+      } catch { toast('Debe quedar al menos un personaje.', true); }
+    } else if (act === 'import-json-btn') {
+      document.getElementById('h2-import-file')?.click();
     } else if (act === 'save-char') {
       const ch = c();
       document.querySelectorAll('[data-pf]').forEach((inp) => {
@@ -3025,6 +3118,19 @@ const __v2 = (() => {
     else if (t.dataset.chk === 'harvestAdv') { harvestAdv = t.checked; }
     else if (t.dataset.dmOpt === 'revealAll') { state.dm.revealAll = t.checked; persist(); render(); }
     else if (t.dataset.dmOpt === 'freeWorkshop') { freeWorkshop = t.checked; render(); }
+    else if (t.id === 'h2-import-file' && t.files?.[0]) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (!parsed || parsed.schemaVersion !== 2 || !parsed.characters) throw new Error('Archivo no válido');
+          state = parsed;
+          crisolItems = []; lastBrew = null; charPanelOpen = false;
+          persist(); render(); toast('Copia de personajes importada');
+        } catch { toast('No se pudo importar ese archivo JSON.', true); }
+      };
+      reader.readAsText(t.files[0]);
+    }
   });
 
   document.addEventListener('keydown', (e) => {
