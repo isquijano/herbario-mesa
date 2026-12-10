@@ -786,6 +786,12 @@ const __v2 = (() => {
     return state;
   }
 
+  function plantHarvestDC(plant) {
+    const r = norm(plant?.rarity);
+    const bonus = r === 'singular' ? 3 : r === 'muy rara' ? 2 : r === 'rara' ? 1 : 0;
+    return 10 + (plant?.majorVol ?? 2) + bonus;
+  }
+
   function forage(state, { skill = 'nature', targetId = '', d20 = null, d100 = null } = {}) {
     const c = activeChar(state);
     const { biome, climate, season } = state.env;
@@ -808,7 +814,7 @@ const __v2 = (() => {
         rarityFound = target.rarity;
       }
     } else {
-      rarityFound = r100 <= 45 ? 'Común' : r100 <= 68 ? 'Poco común' : r100 <= 76 ? 'Rara' : null;
+      rarityFound = r100 <= 45 ? 'Común' : r100 <= 68 ? 'Poco común' : r100 <= 76 ? 'Rara' : r100 <= 78 ? 'Muy rara' : null;
       if (rarityFound) {
         let sub = pool.filter((p) => norm(p.rarity) === norm(rarityFound));
         if (!sub.length) sub = pool;
@@ -821,7 +827,7 @@ const __v2 = (() => {
       return { ok: false, kind: 'no-find', plant: null, roll100: r100, dc: null, total: null };
     }
 
-    const dc = 10 + (found.majorVol ?? 2);
+    const dc = plantHarvestDC(found);
     const mod = skill === 'survival' ? (c.survival ?? c.wis) : (c.nature ?? c.int);
     const die = Number.isInteger(d20) && d20 >= 1 && d20 <= 20 ? d20 : roll(20);
     const total = die + mod;
@@ -1143,6 +1149,7 @@ const __v2 = (() => {
     getItem,
     plantMatchesEnv,
     compatiblePlants,
+    plantHarvestDC,
     defaultCharacter,
     createCharacter,
     switchCharacter,
@@ -2121,7 +2128,7 @@ const __v2 = (() => {
               <div class="h2-pills" style="margin-bottom:8px">
                 <span class="h2-pill">${it.kind === 'creature' ? `${esc(it.creature)} · VD ${it.cr}` : `${esc(it.rarity)} · ${esc(it.habitat || 'Varios')}`}</span>
                 <span class="h2-pill ${n > 0 ? 'green' : ''}">Alforja: ${__v2.formatUnits(n)}</span>
-                <span class="h2-pill gold">${it.kind === 'creature' ? `Despiece CD ${__rules.monsterHarvestDC(it.cr, it.majorVol)}` : `Recolección CD ${10 + it.majorVol}`}</span>
+                <span class="h2-pill gold">${it.kind === 'creature' ? `Despiece CD ${__rules.monsterHarvestDC(it.cr, it.majorVol)}` : `Recolección CD ${__v2.plantHarvestDC(it)}`}</span>
                 <span class="h2-pill">💰 Mercado ${(it.bigCp / 100)} po · Venta 50%: ${((it.sellBigCp || Math.floor(it.bigCp / 2)) / 100)} po</span>
               </div>
 
