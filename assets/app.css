@@ -298,42 +298,111 @@ label.h2-field{display:flex;flex-direction:column;gap:4px;font-family:system-ui,
 [data-climate="polar"] > .h2-scene-bg,[data-climate="polar"] > .h2-search-land,[data-climate="polar"] > .h2-search-branch{filter:saturate(.26) brightness(1.18) hue-rotate(24deg) contrast(1.08)}
 [data-climate="tropical"] > .h2-scene-bg,[data-climate="tropical"] > .h2-search-land,[data-climate="tropical"] > .h2-search-branch{filter:saturate(1.32) contrast(1.05) brightness(1.02)}
 
-/* Partículas ambientales por clima + estación + bioma (en Explorar y en Búsqueda) */
+/* Partículas ambientales personalizadas por cada uno de los 9 biomas (Explorar y Búsqueda) */
 .h2-air{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .h2-mote{
   position:absolute;border-radius:50%;opacity:0;
   animation:h2-drift var(--dur,7s) linear var(--del,0s) infinite;
 }
-/* Pétalos en primavera */
-[data-air="blossom"] .h2-mote{
+/* 1. Bosque: hojas otoñales y doradas cayendo en balanceo */
+[data-air="forest"] .h2-mote{
+  width:11px;height:7px;border-radius:75% 25% 75% 25%;
+  background:linear-gradient(135deg,#f0a83e,#b84a1e);
+  box-shadow:0 1px 4px #00000038;
+  animation-name:h2-drift-leaf;
+}
+[data-air="forest"] .h2-mote:nth-child(3n){
+  width:8px;height:8px;border-radius:50%;
+  background:radial-gradient(circle,#fff5bd,#e2b046 65%,transparent);
+  box-shadow:0 0 8px #ffe48a99;
+}
+/* 2. Selva: esporas lima y luciérnagas tropicales en espiral ascendente */
+[data-air="jungle"] .h2-mote{
+  width:8px;height:8px;
+  background:radial-gradient(circle,#eaffad,#52d46e 62%,transparent);
+  box-shadow:0 0 10px #8aff7a;
+  animation-name:h2-float-jungle;
+}
+[data-air="jungle"] .h2-mote:nth-child(3n){
+  width:6px;height:6px;
+  background:radial-gradient(circle,#fff6c7,#f5b642 68%,transparent);
+  box-shadow:0 0 8px #ffd76a;
+}
+/* 3. Montaña / Nieve polar: copos cristalinos en diagonal */
+[data-air="mountain"] .h2-mote,[data-air="snow"] .h2-mote{
+  width:7px;height:7px;
+  background:radial-gradient(circle,#ffffff,#cfe8ff 72%,transparent);
+  box-shadow:0 0 7px #ffffffcc;
+  animation-name:h2-drift-snow;
+}
+[data-air="mountain"] .h2-mote:nth-child(2n),[data-air="snow"] .h2-mote:nth-child(2n){width:5px;height:5px}
+/* 4. Pradera: vilanos de diente de león y pétalos en brisa horizontal */
+[data-air="grassland"] .h2-mote{
   width:9px;height:6px;border-radius:60% 40% 60% 40%;
-  background:radial-gradient(circle,#fff5f7,#f5bfd0 72%,transparent);
-}
-/* Hojas cobrizas en otoño */
-[data-air="leaves"] .h2-mote{
-  width:11px;height:7px;border-radius:70% 30% 70% 30%;
-  background:linear-gradient(135deg,#e59638,#b84a1e);
-  box-shadow:0 1px 3px #00000030;
-}
-/* Nieve en invierno/polar */
-[data-air="snow"] .h2-mote{
-  width:7px;height:7px;background:radial-gradient(circle,#ffffff,#d8ecff 75%,transparent);
+  background:radial-gradient(circle,#ffffff,#f7ecd0 68%,transparent);
   box-shadow:0 0 6px #ffffffaa;
+  animation-name:h2-sweep-breeze;
 }
-/* Luciérnagas en selva/tropical/pantano */
-[data-air="fireflies"] .h2-mote{
-  width:8px;height:8px;background:radial-gradient(circle,#e2ffaa,#66d17c 65%,transparent);
-  box-shadow:0 0 10px #a5ff7d;
+[data-air="grassland"] .h2-mote:nth-child(3n){
+  background:radial-gradient(circle,#fff5f8,#f2b8cb 70%,transparent);
 }
-/* Brasas en volcán */
-[data-air="embers"] .h2-mote{
-  width:6px;height:6px;background:radial-gradient(circle,#fff2a8,#ff6a2b 65%,transparent);
-  box-shadow:0 0 9px #ff6a2b;
-  animation-name:h2-rise;
+/* 5. Volcán: brasas incandescentes y chispas ascendiendo */
+[data-air="volcano"] .h2-mote{
+  width:6px;height:6px;
+  background:radial-gradient(circle,#fff5b8,#ff6224 62%,transparent);
+  box-shadow:0 0 10px #ff5a1f;
+  animation-name:h2-rise-ember;
 }
-/* Polen/motas doradas por defecto */
-[data-air="pollen"] .h2-mote{
-  width:7px;height:7px;background:radial-gradient(circle,#fff5bd,#d4a03a 70%,transparent);
+[data-air="volcano"] .h2-mote:nth-child(3n){
+  width:4px;height:4px;
+  background:radial-gradient(circle,#ffdf85,#d63612 70%,transparent);
+  box-shadow:0 0 8px #ff3b10;
+}
+/* 6. Pantano: fuegos fatuos y luciérnagas verde-ámbar parpadeantes */
+[data-air="swamp"] .h2-mote{
+  width:9px;height:9px;
+  background:radial-gradient(circle,#f5ffba,#7bd65c 58%,transparent);
+  box-shadow:0 0 13px #9eff78cc;
+  animation-name:h2-bob-swamp;
+}
+[data-air="swamp"] .h2-mote:nth-child(2n){
+  width:7px;height:7px;
+  background:radial-gradient(circle,#fff2b0,#e8a638 60%,transparent);
+  box-shadow:0 0 11px #ffc952bb;
+}
+/* 7. Underdark / Cueva: esporas bioluminiscentes cian y violeta */
+[data-air="cave"] .h2-mote{
+  width:8px;height:8px;
+  background:radial-gradient(circle,#d6ffff,#3be2e8 58%,transparent);
+  box-shadow:0 0 12px #36f0ffdd;
+  animation-name:h2-float-spores;
+}
+[data-air="cave"] .h2-mote:nth-child(2n){
+  width:7px;height:7px;
+  background:radial-gradient(circle,#f3d9ff,#b668ff 60%,transparent);
+  box-shadow:0 0 12px #c278ffdd;
+}
+/* 8. Desierto: arena dorada y destellos de calima en ráfagas horizontales */
+[data-air="desert"] .h2-mote{
+  width:14px;height:3px;border-radius:999px;
+  background:linear-gradient(90deg,transparent,#f5cf87cc,#fff2cf,transparent);
+  box-shadow:0 0 5px #f5c66c88;
+  animation-name:h2-sweep-sand;
+}
+[data-air="desert"] .h2-mote:nth-child(3n){
+  width:5px;height:5px;border-radius:50%;
+  background:radial-gradient(circle,#fff4c4,#e5a94c 70%,transparent);
+}
+/* 9. Lago y Costa: bruma aguamarina, rocío y pétalos de nenúfar */
+[data-air="lake"] .h2-mote{
+  width:8px;height:8px;
+  background:radial-gradient(circle,#e8ffff,#66d6cf 62%,transparent);
+  box-shadow:0 0 9px #7ef2e8aa;
+  animation-name:h2-drift-mist;
+}
+[data-air="lake"] .h2-mote:nth-child(3n){
+  width:9px;height:6px;border-radius:60% 40% 60% 40%;
+  background:radial-gradient(circle,#ffffff,#f7d4e2 72%,transparent);
 }
 @keyframes h2-drift{
   0%{transform:translate(0,-10px) rotate(0deg) scale(.65);opacity:0}
@@ -341,11 +410,61 @@ label.h2-field{display:flex;flex-direction:column;gap:4px;font-family:system-ui,
   80%{opacity:.75}
   100%{transform:translate(var(--dx,35px),310px) rotate(140deg) scale(1.05);opacity:0}
 }
-@keyframes h2-rise{
-  0%{transform:translate(0,300px) scale(.5);opacity:0}
+@keyframes h2-drift-leaf{
+  0%{transform:translate(0,-12px) rotate(0deg) scale(.7);opacity:0}
+  15%{opacity:.92}
+  50%{transform:translate(calc(var(--dx,35px) * .8),150px) rotate(110deg) scale(1);opacity:.88}
+  85%{opacity:.7}
+  100%{transform:translate(calc(var(--dx,35px) * -.3),315px) rotate(240deg) scale(.85);opacity:0}
+}
+@keyframes h2-float-jungle{
+  0%{transform:translate(0,295px) scale(.55);opacity:0}
   20%{opacity:.95}
-  85%{opacity:.65}
-  100%{transform:translate(var(--dx,-24px),-20px) scale(1.2);opacity:0}
+  55%{transform:translate(var(--dx,28px),140px) scale(1.1);opacity:.85}
+  100%{transform:translate(calc(var(--dx,28px) * -.6),-15px) scale(.75);opacity:0}
+}
+@keyframes h2-drift-snow{
+  0%{transform:translate(0,-12px) scale(.6);opacity:0}
+  15%{opacity:.95}
+  85%{opacity:.85}
+  100%{transform:translate(calc(var(--dx,35px) * 1.4),315px) scale(1);opacity:0}
+}
+@keyframes h2-sweep-breeze{
+  0%{transform:translate(-40px,var(--y,90px)) rotate(0deg) scale(.7);opacity:0}
+  18%{opacity:.9}
+  60%{transform:translate(160px,calc(var(--y,90px) - 26px)) rotate(95deg) scale(1.05);opacity:.85}
+  100%{transform:translate(360px,calc(var(--y,90px) + 18px)) rotate(210deg) scale(.75);opacity:0}
+}
+@keyframes h2-rise-ember{
+  0%{transform:translate(0,305px) scale(.5);opacity:0}
+  18%{opacity:1}
+  75%{opacity:.78}
+  100%{transform:translate(var(--dx,-24px),-18px) scale(1.25);opacity:0}
+}
+@keyframes h2-bob-swamp{
+  0%{transform:translate(0,var(--y,160px)) scale(.5);opacity:0}
+  25%{transform:translate(calc(var(--dx,24px) * .5),calc(var(--y,160px) - 24px)) scale(1.15);opacity:.95}
+  55%{transform:translate(var(--dx,24px),calc(var(--y,160px) + 12px)) scale(.75);opacity:.38}
+  80%{transform:translate(calc(var(--dx,24px) * .3),calc(var(--y,160px) - 34px)) scale(1.1);opacity:.92}
+  100%{transform:translate(calc(var(--dx,24px) * -.4),calc(var(--y,160px) - 52px)) scale(.55);opacity:0}
+}
+@keyframes h2-float-spores{
+  0%{transform:translate(0,var(--y,210px)) scale(.45);opacity:0}
+  25%{opacity:.96}
+  65%{transform:translate(var(--dx,22px),calc(var(--y,210px) - 58px)) scale(1.15);opacity:.82}
+  100%{transform:translate(calc(var(--dx,22px) * -.5),calc(var(--y,210px) - 115px)) scale(.6);opacity:0}
+}
+@keyframes h2-sweep-sand{
+  0%{transform:translate(-50px,var(--y,180px)) scaleX(.6);opacity:0}
+  20%{opacity:.85}
+  80%{opacity:.7}
+  100%{transform:translate(390px,calc(var(--y,180px) - 28px)) scaleX(1.3);opacity:0}
+}
+@keyframes h2-drift-mist{
+  0%{transform:translate(0,var(--y,220px)) scale(.6);opacity:0}
+  22%{opacity:.88}
+  75%{opacity:.72}
+  100%{transform:translate(var(--dx,32px),calc(var(--y,220px) - 70px)) scale(1.1);opacity:0}
 }
 
 .h2-env-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -526,20 +645,29 @@ label.h2-field{display:flex;flex-direction:column;gap:4px;font-family:system-ui,
   background:#2a3826;margin-bottom:12px;display:flex;align-items:center;justify-content:center;
 }
 .h2-search-land{position:absolute;inset:-8%;background-size:cover;background-position:center;will-change:transform,opacity}
-.h2-search-land[data-biome="forest"]{background-image:url("forest.webp")}
-.h2-search-land[data-biome="jungle"]{background-image:url("jungle.webp")}
-.h2-search-land[data-biome="mountain"]{background-image:url("mountain.webp")}
-.h2-search-land[data-biome="grassland"]{background-image:url("grassland.webp")}
-.h2-search-land[data-biome="volcano"]{background-image:url("volcano.webp")}
-.h2-search-land[data-biome="swamp"]{background-image:url("jungle.webp");filter:saturate(.75) hue-rotate(-14deg)}
-.h2-search-land[data-biome="cave"]{background-image:url("mountain.webp");filter:brightness(.65) contrast(1.1)}
-.h2-search-land[data-biome="desert"]{background-image:url("grassland.webp");filter:sepia(.35) saturate(1.1)}
-.h2-search-land[data-biome="lake"]{background-image:url("forest.webp");filter:hue-rotate(12deg)}
 .h2-search-veil{position:absolute;inset:0;background:radial-gradient(circle at 50% 48%,#faf3e2f2 0,#f4e6c7fa 72%);opacity:0;z-index:2}
-.h2-search-branch{position:absolute;top:-10%;bottom:-10%;width:62%;background:url("boughs.webp") center/contain no-repeat;z-index:3;pointer-events:none;will-change:transform}
-.h2-search-branch.left{left:-12%;transform-origin:left center}
-.h2-search-branch.right{right:-12%;transform-origin:right center;transform:scaleX(-1)}
-.h2-search-reveal{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;will-change:transform,opacity}
+.h2-search-fx{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.h2-search-branch{
+  position:absolute;width:68%;height:68%;
+  background-repeat:no-repeat;background-size:contain;background-position:left center;
+  z-index:3;pointer-events:none;will-change:transform,opacity;
+  filter:drop-shadow(0 8px 14px #00000045);
+}
+.h2-search-branch.fore{top:18%}
+.h2-search-branch.back{top:-6%;width:60%;height:60%;opacity:.92;filter:drop-shadow(0 6px 10px #00000038) brightness(.9)}
+.h2-search-branch.left{left:-10%;transform-origin:8% 72%}
+.h2-search-branch.right{right:-10%;transform-origin:92% 72%;transform:scaleX(-1)}
+/* Rama botánica individual por cada uno de los 9 biomas */
+[data-biome="forest"] > .h2-search-branch{background-image:url("bough-forest.webp")}
+[data-biome="jungle"] > .h2-search-branch{background-image:url("bough-jungle.webp")}
+[data-biome="mountain"] > .h2-search-branch{background-image:url("bough-mountain.webp")}
+[data-biome="grassland"] > .h2-search-branch{background-image:url("bough-grassland.webp")}
+[data-biome="volcano"] > .h2-search-branch{background-image:url("bough-volcano.webp")}
+[data-biome="swamp"] > .h2-search-branch{background-image:url("bough-swamp.webp")}
+[data-biome="cave"] > .h2-search-branch{background-image:url("bough-cave.webp")}
+[data-biome="desert"] > .h2-search-branch{background-image:url("bough-desert.webp")}
+[data-biome="lake"] > .h2-search-branch{background-image:url("bough-lake.webp")}
+.h2-search-reveal{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;will-change:transform,opacity}
 .h2-search-reveal img{width:142px;height:212px;object-fit:contain;background:var(--paper);padding:6px;border-radius:15px;border:2px solid #c9a045;box-shadow:0 12px 28px #2c241438}
 .h2-search-reveal strong{font:700 18px Georgia,serif;color:var(--forest)}
 

@@ -1291,16 +1291,13 @@ const __v2 = (() => {
   }
 
   function airKind(biome, climate, season) {
-    if (biome === 'volcano') return 'embers';
-    if (climate === 'polar' || (season === 'winter' && (climate === 'cold' || biome === 'mountain' || biome === 'forest'))) return 'snow';
-    if (biome === 'jungle' || biome === 'swamp' || climate === 'tropical') return 'fireflies';
-    if (season === 'autumn') return 'leaves';
-    if (season === 'spring') return 'blossom';
-    return 'pollen';
+    if (climate === 'polar' && biome !== 'volcano' && biome !== 'cave') return 'snow';
+    if (season === 'winter' && biome === 'mountain') return 'snow';
+    return biome || 'forest';
   }
 
-  function airMotesHtml(count = 16) {
-    return `<div class="h2-air" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<span class="h2-mote" style="left:${(i * 6.4 + 3) % 95}%;--dur:${5 + (i % 5) * 1.05}s;--del:${-(i * 0.65)}s;--dx:${(i % 2 ? 1 : -1) * (16 + (i % 4) * 10)}px"></span>`).join('')}</div>`;
+  function airMotesHtml(count = 18) {
+    return `<div class="h2-air" aria-hidden="true">${Array.from({ length: count }, (_, i) => `<span class="h2-mote" style="left:${(i * 5.8 + 2) % 95}%;--y:${38 + ((i * 47) % 210)}px;--dur:${4.6 + (i % 5) * 1.1}s;--del:${-(i * 0.58)}s;--dx:${(i % 2 ? 1 : -1) * (18 + (i % 4) * 11)}px"></span>`).join('')}</div>`;
   }
 
   function deliveryLabel(d) {
@@ -2359,26 +2356,43 @@ const __v2 = (() => {
     brewFrame = requestAnimationFrame(step);
   }
 
+  const BIOME_SEARCH_FX = {
+    forest:    { c1: 'Buscando entre la hojarasca…', c2: 'Apartando ramas de roble…', ok: '¡Un hallazgo bajo el dosel!', shape: 'leaf', colors: ['#e89c3a', '#c95624', '#f3c75f', '#7da348'], vx: [-14, 18], vy: [26, 56], glow: false, burst: 22 },
+    jungle:    { c1: 'Adentrándote en la espesura…', c2: 'Apartando lianas y orquídeas…', ok: '¡Espécimen tropical hallado!', shape: 'spore', colors: ['#b8ff6b', '#52d46e', '#ffe066', '#ff85c0'], vx: [-18, 18], vy: [-38, -14], glow: true, burst: 24 },
+    mountain:  { c1: 'Ascendiendo por la senda helada…', c2: 'Sacudiendo ramas de pino nevado…', ok: '¡Brote alpino encontrado!', shape: 'snow', colors: ['#ffffff', '#d8efff', '#b5dcff'], vx: [16, 46], vy: [28, 60], glow: true, burst: 28 },
+    grassland: { c1: 'Rastreando la pradera abierta…', c2: 'Apartando espigas y flores silvestres…', ok: '¡Hierba silvestre recolectada!', shape: 'seed', colors: ['#ffffff', '#fff2c9', '#f7c1d4', '#d8c37c'], vx: [48, 92], vy: [-16, 14], glow: false, burst: 24 },
+    volcano:   { c1: 'Sorteando fumarolas y basalto…', c2: 'Apartando matorrales de ceniza…', ok: '¡Flora ígnea recuperada!', shape: 'ember', colors: ['#fff4a8', '#ff8c2b', '#ff4518', '#c92a14'], vx: [-22, 22], vy: [-82, -38], glow: true, burst: 28 },
+    swamp:     { c1: 'Avanzando entre cipreses y niebla…', c2: 'Apartando musgo colgante y helechos…', ok: '¡Brote de ciénaga hallado!', shape: 'wisp', colors: ['#e6ff9e', '#7de062', '#ffd466', '#f287c8'], vx: [-14, 14], vy: [-24, -6], glow: true, burst: 22 },
+    cave:      { c1: 'Descendiendo a las galerías del Underdark…', c2: 'Apartando helechos y hongos fosforescentes…', ok: '¡Espécimen subterráneo hallado!', shape: 'spore', colors: ['#64f7ff', '#32d4e8', '#c684ff', '#e4b8ff'], vx: [-16, 16], vy: [-30, -8], glow: true, burst: 28 },
+    desert:    { c1: 'Cruzando dunas y cañones dorados…', c2: 'Rastreando entre nopales y áloe…', ok: '¡Brote del desierto encontrado!', shape: 'sand', colors: ['#f6d48b', '#e6a850', '#fff0c4', '#d68238'], vx: [72, 130], vy: [-14, 12], glow: false, burst: 30 },
+    lake:      { c1: 'Recorriendo la orilla cristalina…', c2: 'Apartando juncos y lirios de agua…', ok: '¡Planta ribereña recolectada!', shape: 'drop', colors: ['#b8ffff', '#66d9d0', '#ffffff', '#f7c8dc'], vx: [-18, 24], vy: [-22, 20], glow: true, burst: 24 },
+  };
+
   function renderSearchCine() {
     const f = searchCine;
-    const bLabel = `${__v2.BIOME_LABELS[state.env.biome]} · ${__v2.CLIMATE_LABELS[state.env.climate]} · ${__v2.SEASON_LABELS[state.env.season]}`;
+    const b = state.env.biome || 'forest';
+    const fx = BIOME_SEARCH_FX[b] || BIOME_SEARCH_FX.forest;
+    const bLabel = `${__v2.BIOME_LABELS[b]} · ${__v2.CLIMATE_LABELS[state.env.climate]} · ${__v2.SEASON_LABELS[state.env.season]}`;
     return `
       <section class="h2-cine" aria-label="Animación de búsqueda">
         <div class="h2-cine-kicker">Una expedición</div>
         <h2>${esc(bLabel)}</h2>
-        <div class="h2-search-stage" id="h2-search-stage" data-biome="${esc(state.env.biome)}" data-climate="${esc(state.env.climate)}" data-season="${esc(state.env.season)}" data-air="${airKind(state.env.biome, state.env.climate, state.env.season)}">
+        <div class="h2-search-stage" id="h2-search-stage" data-biome="${esc(b)}" data-climate="${esc(state.env.climate)}" data-season="${esc(state.env.season)}" data-air="${airKind(b, state.env.climate, state.env.season)}">
           <div class="h2-search-land"></div>
-          ${airMotesHtml(14)}
+          ${airMotesHtml(16)}
           <div class="h2-search-veil"></div>
-          <div class="h2-search-branch left" aria-hidden="true"></div>
-          <div class="h2-search-branch right" aria-hidden="true"></div>
+          <div class="h2-search-branch left back" aria-hidden="true"></div>
+          <div class="h2-search-branch right back" aria-hidden="true"></div>
+          <div class="h2-search-branch left fore" aria-hidden="true"></div>
+          <div class="h2-search-branch right fore" aria-hidden="true"></div>
+          <canvas class="h2-search-fx" aria-hidden="true"></canvas>
           <div class="h2-search-reveal">
             ${f.ok && f.plant?.thumb ? `<img src="${esc(f.plant.thumb)}" alt="${esc(f.plant.name)}">` : ''}
             <strong>${f.ok && f.plant ? esc(f.plant.name) : f.plant ? 'Muestra estropeada' : 'Sendero en silencio'}</strong>
             ${f.ok ? '<span class="h2-pill green">+1 G (3 P) a tu Alforja</span>' : ''}
           </div>
         </div>
-        <div class="h2-cine-caption" id="h2-search-caption" role="status">Buscando entre la maleza…</div>
+        <div class="h2-cine-caption" id="h2-search-caption" role="status">${esc(fx.c1)}</div>
         <p class="h2-cine-sub">4 horas de expedición</p>
         <button class="h2-btn" data-act="skip-search">Ver resultado</button>
       </section>`;
@@ -2399,29 +2413,154 @@ const __v2 = (() => {
     if (!stage) return;
     const land = stage.querySelector('.h2-search-land');
     const veil = stage.querySelector('.h2-search-veil');
-    const bLeft = stage.querySelector('.h2-search-branch.left');
-    const bRight = stage.querySelector('.h2-search-branch.right');
+    const bLFore = stage.querySelector('.h2-search-branch.left.fore');
+    const bRFore = stage.querySelector('.h2-search-branch.right.fore');
+    const bLBack = stage.querySelector('.h2-search-branch.left.back');
+    const bRBack = stage.querySelector('.h2-search-branch.right.back');
+    const canvas = stage.querySelector('.h2-search-fx');
     const rev = stage.querySelector('.h2-search-reveal');
     const cap = document.getElementById('h2-search-caption');
     const clamp = (v) => Math.max(0, Math.min(1, v));
     const ease = (v) => 1 - Math.pow(1 - clamp(v), 3);
     const f = searchCine;
+    const biome = state.env.biome || 'forest';
+    const fx = BIOME_SEARCH_FX[biome] || BIOME_SEARCH_FX.forest;
 
+    // Motor de partículas por bioma en Canvas a 60fps
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = stage.clientWidth || 360;
+    const H = stage.clientHeight || 310;
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    if (canvas && ctx) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const parts = [];
+    const spawnAmbient = (initial) => {
+      const p = {
+        x: initial ? rand(0, W) : (fx.vx[0] > 30 ? rand(-24, 0) : rand(0, W)),
+        y: initial ? rand(0, H) : (fx.vy[1] < 0 ? H + rand(4, 24) : fx.vy[0] > 15 ? -rand(4, 24) : rand(20, H - 20)),
+        vx: rand(fx.vx[0], fx.vx[1]),
+        vy: rand(fx.vy[0], fx.vy[1]),
+        size: fx.shape === 'leaf' ? rand(5, 9) : fx.shape === 'sand' ? rand(6, 14) : rand(2.5, 5.5),
+        rot: rand(0, Math.PI * 2),
+        vr: rand(-2.8, 2.8),
+        phase: rand(0, Math.PI * 2),
+        color: pick(fx.colors),
+        alpha: rand(0.55, 0.95),
+        life: rand(1.6, 3.6),
+        age: 0,
+      };
+      parts.push(p);
+    };
+    for (let i = 0; i < 24; i++) spawnAmbient(true);
+
+    let burstDone = false;
+    const triggerBranchBurst = () => {
+      for (let i = 0; i < fx.burst; i++) {
+        const fromLeft = i % 2 === 0;
+        const x = fromLeft ? rand(W * 0.08, W * 0.44) : rand(W * 0.56, W * 0.92);
+        const y = rand(H * 0.25, H * 0.8);
+        parts.push({
+          x, y,
+          vx: (fromLeft ? rand(-55, 25) : rand(-25, 55)) + rand(fx.vx[0], fx.vx[1]) * 0.35,
+          vy: rand(-55, 18) + rand(fx.vy[0], fx.vy[1]) * 0.35,
+          size: fx.shape === 'leaf' ? rand(6, 10.5) : fx.shape === 'sand' ? rand(7, 15) : rand(3, 6.5),
+          rot: rand(0, Math.PI * 2),
+          vr: rand(-5, 5),
+          phase: rand(0, Math.PI * 2),
+          color: pick(fx.colors),
+          alpha: 1,
+          life: rand(1.1, 2.2),
+          age: 0,
+        });
+      }
+    };
+
+    const drawParticles = (dt, t) => {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H);
+      if (parts.length < 34 && Math.random() < 0.45) spawnAmbient(false);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.age += dt;
+        if (p.age >= p.life) { parts.splice(i, 1); continue; }
+        p.x += (p.vx + Math.sin(t * 3 + p.phase) * 14) * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        const fade = Math.sin(Math.min(1, p.age / p.life) * Math.PI);
+        const pulse = fx.glow ? (0.65 + 0.35 * Math.sin(t * 7 + p.phase)) : 1;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha * fade * pulse);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        if (fx.glow) { ctx.shadowColor = p.color; ctx.shadowBlur = 10; }
+        ctx.fillStyle = p.color;
+        if (fx.shape === 'leaf') {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (fx.shape === 'sand') {
+          ctx.fillRect(-p.size * 0.5, -1.1, p.size, 2.2);
+        } else if (fx.shape === 'seed') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, 0); ctx.lineTo(-p.size * 1.4, -p.size * 0.8);
+          ctx.stroke();
+        } else if (fx.shape === 'drop') {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffffcc';
+          ctx.beginPath();
+          ctx.arc(-p.size * 0.22, -p.size * 0.22, p.size * 0.24, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.72, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    };
+
+    let lastT = 0;
     function tick(t) {
       if (!searchCine) return;
+      const dt = Math.min(0.05, Math.max(0.008, t - lastT));
+      lastT = t;
+
       const s = ease(t / 1.9), open = ease((t - 1.55) / 0.75), app = ease((t - 1.75) / 0.75);
       land.style.transform = `scale(${1 + s * 0.16}) translateX(${-s * 8}px)`;
-      land.style.opacity = String(1 - open * 0.85);
+      land.style.opacity = String(1 - open * 0.82);
       veil.style.opacity = String(open);
-      const u = clamp((t - 0.45) / 1.2), push = u * u * (3 - 2 * u);
-      bLeft.style.transform = `translateX(${-push * 65}%) rotate(${-push * 8}deg)`;
-      bRight.style.transform = `scaleX(-1) translateX(${-push * 65}%) rotate(${-push * 8}deg)`;
+
+      // Anticipación (temblor suave) + apertura elástica con overlapping action en 2 capas de ramas
+      const rustle = t < 0.55 ? Math.sin(t * 22) * 2.2 * (1 - t / 0.55) : 0;
+      const uFore = clamp((t - 0.42) / 1.15), pFore = uFore * uFore * (3 - 2 * uFore);
+      const uBack = clamp((t - 0.56) / 1.2),  pBack = uBack * uBack * (3 - 2 * uBack);
+      if (t >= 0.48 && !burstDone) { burstDone = true; triggerBranchBurst(); SFX.page(); }
+
+      if (bLFore) bLFore.style.transform = `translateX(${-pFore * 84}%) rotate(${-pFore * 18 + rustle}deg)`;
+      if (bRFore) bRFore.style.transform = `scaleX(-1) translateX(${-pFore * 84}%) rotate(${-pFore * 18 - rustle}deg)`;
+      if (bLBack) bLBack.style.transform = `translateX(${-pBack * 68}%) rotate(${-pBack * 11 - rustle * 0.7}deg)`;
+      if (bRBack) bRBack.style.transform = `scaleX(-1) translateX(${-pBack * 68}%) rotate(${-pBack * 11 + rustle * 0.7}deg)`;
+
+      drawParticles(dt, t);
+
       rev.style.opacity = String(app);
       rev.style.transform = `translateY(${(1 - app) * 20}px) scale(${0.92 + 0.08 * app})`;
       if (cap) {
-        cap.textContent = t < 1.0 ? 'Buscando entre la maleza…'
-          : t < 1.85 ? 'Abriendo paso entre las ramas…'
-            : f.ok ? '¡Un hallazgo entre las hojas!' : 'Esta vez, el sendero guarda silencio.';
+        cap.textContent = t < 0.95 ? fx.c1
+          : t < 1.8 ? fx.c2
+            : f.ok ? fx.ok : 'Esta vez, el sendero guarda silencio.';
       }
     }
 
