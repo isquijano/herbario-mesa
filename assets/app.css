@@ -283,10 +283,10 @@ label.h2-field{display:flex;flex-direction:column;gap:4px;font-family:system-ui,
 [data-biome="mountain"] > .h2-scene-bg,[data-biome="mountain"] > .h2-search-land{background-image:url("mountain.webp")}
 [data-biome="grassland"] > .h2-scene-bg,[data-biome="grassland"] > .h2-search-land{background-image:url("grassland.webp")}
 [data-biome="volcano"] > .h2-scene-bg,[data-biome="volcano"] > .h2-search-land{background-image:url("volcano.webp")}
-[data-biome="swamp"] > .h2-scene-bg,[data-biome="swamp"] > .h2-search-land{background-image:url("swamp.webp")}
-[data-biome="cave"] > .h2-scene-bg,[data-biome="cave"] > .h2-search-land{background-image:url("cave.webp")}
-[data-biome="desert"] > .h2-scene-bg,[data-biome="desert"] > .h2-search-land{background-image:url("desert.webp")}
-[data-biome="lake"] > .h2-scene-bg,[data-biome="lake"] > .h2-search-land{background-image:url("lake.webp")}
+[data-biome="swamp"] > .h2-scene-bg,[data-biome="swamp"] > .h2-search-land{background-image:url("swamp.webp?v=2")}
+[data-biome="cave"] > .h2-scene-bg,[data-biome="cave"] > .h2-search-land{background-image:url("cave.webp?v=2")}
+[data-biome="desert"] > .h2-scene-bg,[data-biome="desert"] > .h2-search-land{background-image:url("desert.webp?v=2")}
+[data-biome="lake"] > .h2-scene-bg,[data-biome="lake"] > .h2-search-land{background-image:url("lake.webp?v=2")}
 
 /* Transformación visual real por Estación + Clima (+ bioma especial) */
 [data-season="spring"] > .h2-scene-bg,[data-season="spring"] > .h2-search-land,[data-season="spring"] > .h2-search-branch{filter:saturate(1.22) brightness(1.07) hue-rotate(-6deg)}
